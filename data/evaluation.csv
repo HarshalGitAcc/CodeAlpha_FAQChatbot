@@ -1,0 +1,71 @@
+query,expected_faq_id,split
+Where do I begin my college admission application?,ADM001,validation
+Which papers should I bring for admission verification?,ADM002,validation
+Can I switch my engineering branch after first year?,CRS004,validation
+What 12th grade qualifications are needed for bachelor degrees?,ELG001,validation
+Can tuition be paid in multiple installments?,FEE003,validation
+How do toppers qualify for merit scholarships?,SCH004,validation
+What is the required attendance percentage to write semester exams?,EXM004,validation
+How do students sign up for campus placement drives?,PLC005,validation
+Do I need an NOC letter for an outside summer internship?,INT003,validation
+Are there separate residential hostels for boys and girls?,HOS002,validation
+Can I read e-books and IEEE journals through the library?,LIB004,validation
+Does the college run bus routes for day scholars?,CMP005,validation
+What are the daily class hours at the college?,TIM001,validation
+Where can I get a student bonafide certificate?,SUP005,validation
+What is the weather forecast in London tomorrow?,,validation
+How do I bake a chocolate cake at home?,,validation
+Who won the FIFA World Cup in 2022?,,validation
+Can you write a Python script to sort a list?,,validation
+What is the current price of Bitcoin today?,,validation
+How do I fix a flat tire on my bicycle?,,validation
+Recommend a good sci-fi movie to watch tonight.,,validation
+Book a flight ticket from Delhi to Mumbai.,,validation
+When do applications for the upcoming academic year start?,ADM003,test
+Do all courses require an entrance test for admission?,ADM004,test
+How can I track whether my admission form was approved?,ADM005,test
+If I cancel my admission will my fees be refunded?,ADM008,test
+Which bachelor degree programs can I enroll in?,CRS001,test
+Where can I download the semester syllabus?,CRS005,test
+Can I choose minor specializations or open electives?,CRS006,test
+Can I apply before my final 12th board results are declared?,ELG004,test
+Are gap year applicants allowed to take admission?,ELG006,test
+Can I pay my semester fees using UPI or net banking?,FEE001,test
+Does the accounts office provide letters for bank education loans?,FEE006,test
+When is my refundable caution deposit returned?,FEE008,test
+Which documents must be attached to a scholarship form?,SCH003,test
+What GPA is required to renew my scholarship?,SCH007,test
+Where is the semester exam timetable posted?,EXM002,test
+How do I get my hall ticket before exams?,EXM003,test
+Can I apply for answer sheet rechecking after results?,EXM006,test
+What happens if I have a backlog in a subject?,EXM007,test
+Does the placement cell conduct mock interviews and aptitude prep?,PLC002,test
+Can students with active backlogs attend campus interviews?,PLC006,test
+Are virtual or work from home internships approved for credit?,INT004,test
+What must I submit after completing my summer internship?,INT007,test
+What furniture and Wi-Fi amenities are inside hostel rooms?,HOS004,test
+Is mess food included for students living in the hostel?,HOS005,test
+What are the hostel gate closing times and visitor rules?,HOS006,test
+How many books can an undergraduate borrow from the library?,LIB003,test
+Is there a late fine for overdue library books?,LIB005,test
+Is Wi-Fi available across the campus buildings?,CMP001,test
+Is there a medical clinic or doctor on campus?,CMP004,test
+Are classes held on Saturdays?,TIM002,test
+How do I reset my forgotten student portal password?,SUP006,test
+How can I report ragging or file a grievance?,SUP003,test
+Where is the campus located and how do I reach it?,CNT002,test
+How can companies contact the placement office for hiring?,CNT006,test
+How do I cook pasta with tomato sauce?,,test
+What is the capital city of Australia?,,test
+How do I renew my driver license online?,,test
+Explain quantum entanglement in simple terms.,,test
+What are the symptoms of seasonal flu?,,test
+How much does an iPhone cost right now?,,test
+Tell me a funny joke about programmers.,,test
+How do I train a puppy to sit?,,test
+What is the distance between Earth and Mars?,,test
+How do I change oil in a motorcycle?,,test
+Who wrote the novel Pride and Prejudice?,,test
+Translate good morning into Japanese.,,test
+What is the stock price of Apple?,,test
+How do I install Docker on Ubuntu?,,test
