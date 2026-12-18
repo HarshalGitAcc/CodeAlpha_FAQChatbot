@@ -6,7 +6,7 @@
   <title>QueryBridge — College Enquiry FAQ Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -29,11 +29,11 @@
             </svg>
           </button>
           <div class="brand-mark" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <rect x="2" y="2" width="20" height="20" rx="5" fill="#203D35"/>
-              <path d="M6.5 15.5C6.5 12.1863 9.18629 9.5 12.5 9.5C15.8137 9.5 18.5 12.1863 18.5 15.5" stroke="#F5F6F2" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M5.5 15.5H18.5" stroke="#F5F6F2" stroke-width="1.6" stroke-linecap="round"/>
-              <circle cx="12.5" cy="7" r="1.25" fill="#F5F6F2"/>
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <rect x="1.5" y="1.5" width="33" height="33" rx="8" fill="#315FAD" stroke="#4D79C7" stroke-width="1"/>
+              <path d="M9 24.5C9 19.2533 13.0294 15 18 15C22.9706 15 27 19.2533 27 24.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M7.5 24.5H28.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="18" cy="10.25" r="2" fill="#C58B38"/>
             </svg>
           </div>
           <div class="brand-text">
@@ -41,7 +41,7 @@
               <h1 class="brand-name">QueryBridge</h1>
               <span class="assistant-badge">FAQ Assistant</span>
             </div>
-            <p class="brand-tagline">Find the answers you need</p>
+            <p class="brand-tagline">Your college information, simplified.</p>
           </div>
         </div>
 
@@ -78,8 +78,13 @@
           {% for group in categories %}
           <details class="category-group">
             <summary class="category-summary">
-              <span>{{ group.category }}</span>
-              <span class="category-count">{{ group.questions|length }}</span>
+              <span class="category-name">{{ group.category }}</span>
+              <span class="category-meta">
+                <span class="category-count">{{ group.questions|length }}</span>
+                <svg class="category-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
             </summary>
             <ul class="category-questions">
               {% for item in group.questions %}
