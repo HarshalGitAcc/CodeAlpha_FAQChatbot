@@ -69,3 +69,51 @@ Who wrote the novel Pride and Prejudice?,,test
 Translate good morning into Japanese.,,test
 What is the stock price of Apple?,,test
 How do I install Docker on Ubuntu?,,test
+which clg is good for engineering?,REC002,validation
+govt vs pvt college for b.tech,REC005,validation
+btech vs be difference,ENG001,validation
+what is aiml branch in btech?,ENG006,validation
+can i get admission in btech without jee?,ENT004,validation
+how to apply for student loan?,LON001,validation
+what is ppo in college placement?,PLC011,validation
+are internships paid in btech?,INT008,validation
+who is the president of France?,,validation
+how to bake bread without yeast?,,validation
+which collage is best for the b.tech?,REC001,test
+best clg for btech,REC001,test
+how to get admision in engineering,ADM011,test
+what is the fees for btech,FEE009,test
+can i get scholership,SCH001,test
+when should i apply for internship,INT005,test
+which college has good placements,REC006,test
+hostel available?,HOS001,test
+what is today's stock market price,,test
+what is the weather today,,test
+asdfghjkl,,test
+which coleg is best for cse?,REC004,test
+how do i select a good enginering college?,REC003,test
+best clg for ai ml,REC008,test
+which branch is best for enginering?,ENG002,test
+difference between cse and ce branch,ENG004,test
+is it branch good compared to cse?,ENG005,test
+what is gujcet exam?,ENT003,test
+explain jee main and advanced,ENT002,test
+eligiblity for btech after 12th,ELG001,test
+diploma to degree d2d eligiblity,ELG011,test
+what is tfw scheme in btech?,FEE011,test
+does the univercity offer scholarships for girls?,SCH010,test
+is collateral needed for education loan?,LON004,test
+are hostal rooms furnished with wifi?,HOS004,test
+is ragging banned in hostal?,HOS012,test
+what is ctc vs in hand salary in placment?,PLC010,test
+can mechanical students get software placment?,ENG013,test
+what is atkt rule in semester exams?,EXM011,test
+can i study abroad for ms after btech?,HED002,test
+what can i do after completing btech?,HED001,test
+are extra doubt clearing classes available?,ACD001,test
+does libary have old exam question papers?,LIB009,test
+is there a printing shop on campus?,CMP011,test
+how do i contact the college it helpdesk?,CNT009,test
+who won the cricket match yesterday?,,test
+write a python function to reverse a string,,test
+what is the recipe for paneer butter masala?,,test

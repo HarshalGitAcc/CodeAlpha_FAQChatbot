@@ -12,9 +12,9 @@ def bot():
     return FAQChatbot()
 
 
-def test_dataset_loaded_over_100_faqs(bot):
-    assert len(bot.faqs) >= 100
-    assert len(bot.get_categories()) >= 8
+def test_dataset_loaded_over_200_faqs(bot):
+    assert len(bot.faqs) >= 230
+    assert len(bot.get_categories()) >= 14
 
 
 def test_exact_faq_match(bot):
@@ -98,3 +98,43 @@ def test_malformed_dataset_invalid_alternatives_json(tmp_path: Path):
     )
     with pytest.raises(DatasetValidationError, match="Invalid JSON"):
         FAQChatbot(dataset_path=bad_csv)
+
+
+@pytest.mark.parametrize(
+    "query,expected_category",
+    [
+        ("which collage is best for the b.tech?", "College Recommendations"),
+        ("best clg for btech", "College Recommendations"),
+        ("how to get admision in engineering", "Admissions"),
+        ("what is the fees for btech", "Fees"),
+        ("can i get scholership", "Scholarships"),
+        ("when should i apply for internship", "Internships"),
+        ("which college has good placements", "College Recommendations"),
+        ("hostel available?", "Hostel"),
+    ],
+)
+def test_reported_and_regression_in_domain_queries(bot, query, expected_category):
+    res = bot.get_response(query)
+    assert res["matched"] is True
+    assert res["category"] == expected_category
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "what is today's stock market price",
+        "what is the weather today",
+        "asdfghjkl",
+    ],
+)
+def test_regression_out_of_domain_fallbacks(bot, query):
+    res = bot.get_response(query)
+    assert res["matched"] is False
+    assert res["faq_id"] is None
+    assert res["category"] is None
+
+
+def test_ambiguous_college_query_clarification(bot):
+    res = bot.get_response("Which college is best?")
+    assert res["matched"] is False
+    assert "engineering" in res["answer"].lower()
