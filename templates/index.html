@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QueryBridge — College Enquiry FAQ Assistant</title>
+  <title>QueryBridge — FAQ Assistant</title>
+  <meta name="description" content="QueryBridge is an intelligent college FAQ assistant helping students find answers about admissions, courses, eligibility, fees, scholarships, placements, and campus life.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/querybridge-logo.svg', v=asset_version) }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
 </head>
 <body>
@@ -28,17 +30,16 @@
               <line x1="3" y1="18" x2="21" y2="18"></line>
             </svg>
           </button>
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-              <rect x="1.5" y="1.5" width="33" height="33" rx="8" fill="#315FAD" stroke="#4D79C7" stroke-width="1"/>
-              <path d="M9 24.5C9 19.2533 13.0294 15 18 15C22.9706 15 27 19.2533 27 24.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M7.5 24.5H28.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="18" cy="10.25" r="2" fill="#C58B38"/>
-            </svg>
-          </div>
+          <img
+            src="{{ url_for('static', filename='images/querybridge-logo.svg', v=asset_version) }}"
+            alt="QueryBridge logo"
+            class="brand-logo"
+            width="38"
+            height="38"
+          >
           <div class="brand-text">
             <div class="brand-title-row">
-              <h1 class="brand-name">QueryBridge</h1>
+              <h1 class="brand-name"><span class="brand-query">Query</span><span class="brand-bridge">Bridge</span></h1>
               <span class="assistant-badge">FAQ Assistant</span>
             </div>
             <p class="brand-tagline">Your college information, simplified.</p>
@@ -47,20 +48,16 @@
 
         <div class="header-actions">
           <button type="button" id="clear-chat-btn" class="secondary-btn">
-            Clear chat
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M8 6V4h8v2"></path>
+              <path d="M19 6l-1 14H6L5 6"></path>
+            </svg>
+            <span>Clear chat</span>
           </button>
         </div>
       </div>
     </header>
-
-    <div class="demo-banner" role="note">
-      <div class="demo-banner-inner">
-        <span class="demo-tag">Demo Dataset</span>
-        <span class="demo-text">
-          Responses are retrieved from {{ faq_count }} demonstration college FAQs and do not represent verified policies of a specific institution.
-        </span>
-      </div>
-    </div>
 
     <div class="workspace">
       <aside id="topics-sidebar" class="topics-sidebar" aria-label="FAQ Categories">
@@ -73,12 +70,49 @@
             </svg>
           </button>
         </div>
-        <p class="sidebar-subtitle">Select a category to ask common questions.</p>
+        <p class="sidebar-subtitle">Explore common college questions by category.</p>
         <div class="category-list">
           {% for group in categories %}
           <details class="category-group">
             <summary class="category-summary">
-              <span class="category-name">{{ group.category }}</span>
+              <span class="category-label-wrap">
+                <svg class="category-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {% if 'Admission' in group.category or 'Entrance' in group.category %}
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                  {% elif 'Course' in group.category or 'Higher' in group.category or 'Academic' in group.category %}
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  {% elif 'Fee' in group.category or 'Scholarship' in group.category or 'Loan' in group.category %}
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                  {% elif 'Placement' in group.category or 'Internship' in group.category %}
+                  <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                  {% elif 'Hostel' in group.category or 'Campus' in group.category %}
+                  <path d="M3 10.5L12 3l9 7.5"></path>
+                  <path d="M5 10v10h14V10"></path>
+                  {% elif 'Library' in group.category %}
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  {% elif 'Exam' in group.category or 'Eligibility' in group.category %}
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  {% elif 'Timing' in group.category %}
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                  {% elif 'Contact' in group.category %}
+                  <path d="M4 4h16v12H5.5L4 17.5V4z"></path>
+                  {% else %}
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"></path>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  {% endif %}
+                </svg>
+                <span class="category-name">{{ group.category }}</span>
+              </span>
               <span class="category-meta">
                 <span class="category-count">{{ group.questions|length }}</span>
                 <svg class="category-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -106,7 +140,45 @@
 
       <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-      <main class="chat-panel">
+      <main id="chat-panel" class="chat-panel" data-logo-url="{{ url_for('static', filename='images/querybridge-logo.svg', v=asset_version) }}">
+        <div class="demo-banner" role="note">
+          <div class="demo-banner-inner">
+            <span class="demo-tag">Demo Dataset</span>
+            <span class="demo-text">
+              Responses are retrieved from {{ faq_count }} demonstration college FAQs and do not represent verified policies of a specific institution.
+            </span>
+          </div>
+        </div>
+
+        <section id="welcome-screen" class="welcome-screen" aria-label="Welcome to QueryBridge">
+          <div class="welcome-inner">
+            <img
+              src="{{ url_for('static', filename='images/querybridge-logo.svg', v=asset_version) }}"
+              alt="QueryBridge"
+              class="welcome-logo"
+              width="56"
+              height="56"
+            >
+            <h2 class="welcome-heading">How can I help you today?</h2>
+            <p class="welcome-subtitle">Everything you need to know about college, in one place.</p>
+            <p class="welcome-hint">
+              Ask about admissions, courses, eligibility, fees, scholarships, exams, placements, hostel, or campus facilities.
+            </p>
+            <div class="welcome-suggestions" aria-label="Suggested questions">
+              {% for item in suggested_questions %}
+              <button
+                type="button"
+                class="suggested-btn"
+                data-question="{{ item.question }}"
+              >
+                <span class="suggested-category">{{ item.category }}</span>
+                <span class="suggested-text">{{ item.question }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
         <div
           id="chat-messages"
           class="chat-messages"
@@ -114,46 +186,32 @@
           aria-live="polite"
           aria-label="Conversation history"
         >
-          <!-- Initial welcome message and suggestions rendered by script.js -->
+          <!-- Conversation messages rendered by script.js -->
         </div>
 
-        <section class="suggested-bar" aria-label="Suggested questions">
-          <span class="suggested-label">Suggested:</span>
-          <div id="suggested-list" class="suggested-list">
-            {% for item in suggested_questions %}
-            <button
-              type="button"
-              class="suggested-btn"
-              data-question="{{ item.question }}"
-            >
-              {{ item.question }}
-            </button>
-            {% endfor %}
-          </div>
-        </section>
-
         <form id="chat-form" class="chat-composer" novalidate>
-          <label for="chat-input" class="sr-only">Ask a college enquiry question</label>
-          <div class="composer-box">
-            <textarea
-              id="chat-input"
-              class="chat-input"
-              rows="1"
-              maxlength="1000"
-              placeholder="Ask about admissions, courses, fees, scholarships, hostel..."
-              aria-describedby="input-help"
-            ></textarea>
-            <button type="submit" id="send-btn" class="send-btn" aria-label="Send message">
-              <span>Send</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </button>
-          </div>
-          <div id="input-help" class="composer-meta">
-            <span id="validation-msg" class="validation-msg" role="alert"></span>
-            <span id="char-count" class="char-count">0 / 1000</span>
+          <div class="composer-inner">
+            <label for="chat-input" class="sr-only">Ask a college enquiry question</label>
+            <div class="composer-box">
+              <textarea
+                id="chat-input"
+                class="chat-input"
+                rows="1"
+                maxlength="1000"
+                placeholder="Ask about admissions, courses, fees, scholarships, hostel..."
+                aria-describedby="input-help"
+              ></textarea>
+              <button type="submit" id="send-btn" class="send-btn" aria-label="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </button>
+            </div>
+            <div id="input-help" class="composer-meta">
+              <span id="validation-msg" class="validation-msg" role="alert"></span>
+              <span id="char-count" class="char-count">0 / 1000</span>
+            </div>
           </div>
         </form>
       </main>

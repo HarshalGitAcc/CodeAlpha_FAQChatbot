@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="QueryBridge logo">
+  <rect width="64" height="64" rx="16" fill="#2563EB"/>
+  <!-- Minimal speech bubble outline integrated with a bridge arch -->
+  <path d="M16 20C16 17.7909 17.7909 16 20 16H44C46.2091 16 48 17.7909 48 20V38C48 40.2091 46.2091 42 44 42H28L19.5 49V42H20C17.7909 42 16 40.2091 16 38V20Z" fill="#FFFFFF"/>
+  <!-- Bridge arch connecting two sides inside the conversation bubble -->
+  <path d="M21.5 34.5C23.5 27.5 27.5 24 32 24C36.5 24 40.5 27.5 42.5 34.5" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M20.5 34.5H43.5" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="21" r="2" fill="#2563EB"/>
+</svg>

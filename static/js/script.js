@@ -2,9 +2,8 @@
   "use strict";
 
   const MAX_LENGTH = 1000;
-  const WELCOME_TEXT =
-    "Welcome to QueryBridge. Ask a question about college admissions, courses, eligibility, fees, scholarships, exams, placements, hostel, or campus facilities.";
 
+  const chatPanel = document.getElementById("chat-panel");
   const chatMessages = document.getElementById("chat-messages");
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
@@ -17,6 +16,10 @@
   const closeTopicsBtn = document.getElementById("close-topics-btn");
   const sidebarBackdrop = document.getElementById("sidebar-backdrop");
 
+  const logoUrl =
+    (chatPanel && chatPanel.getAttribute("data-logo-url")) ||
+    "/static/images/querybridge-logo.svg";
+
   let isPending = false;
   let sessionGeneration = 0;
   let activeAbortController = null;
@@ -25,13 +28,26 @@
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
+  function showConversation() {
+    if (chatPanel) {
+      chatPanel.classList.add("has-messages");
+    }
+  }
+
+  function showWelcome() {
+    if (chatPanel) {
+      chatPanel.classList.remove("has-messages");
+    }
+    chatMessages.innerHTML = "";
+  }
+
   function scrollToBottom() {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   function autoResizeInput() {
     chatInput.style.height = "auto";
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 132) + "px";
   }
 
   function updateCharCount() {
@@ -53,15 +69,33 @@
     chatInput.disabled = pending;
   }
 
+  function createAssistantAvatar() {
+    const img = document.createElement("img");
+    img.src = logoUrl;
+    img.alt = "QueryBridge";
+    img.className = "assistant-avatar";
+    img.width = 28;
+    img.height = 28;
+    return img;
+  }
+
   function appendMessage(role, text, options) {
+    showConversation();
     const opts = options || {};
     const row = document.createElement("div");
     row.className = "message-row " + role + (opts.isError ? " error" : "");
 
+    if (role === "bot") {
+      row.appendChild(createAssistantAvatar());
+    }
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
     bubble.textContent = text;
-    row.appendChild(bubble);
+    content.appendChild(bubble);
 
     if (opts.retryText) {
       const retryBtn = document.createElement("button");
@@ -91,16 +125,22 @@
       meta.appendChild(categoryChip);
     }
 
-    row.appendChild(meta);
+    content.appendChild(meta);
+    row.appendChild(content);
     chatMessages.appendChild(row);
     scrollToBottom();
     return row;
   }
 
   function appendTypingIndicator() {
+    showConversation();
     const row = document.createElement("div");
     row.className = "message-row bot";
     row.setAttribute("aria-label", "Assistant is typing");
+    row.appendChild(createAssistantAvatar());
+
+    const content = document.createElement("div");
+    content.className = "message-content";
 
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
@@ -112,15 +152,11 @@
     }
 
     bubble.appendChild(dots);
-    row.appendChild(bubble);
+    content.appendChild(bubble);
+    row.appendChild(content);
     chatMessages.appendChild(row);
     scrollToBottom();
     return row;
-  }
-
-  function renderWelcomeMessage() {
-    chatMessages.innerHTML = "";
-    appendMessage("bot", WELCOME_TEXT);
   }
 
   async function sendMessage(rawText, options) {
@@ -240,7 +276,7 @@
     chatInput.value = "";
     autoResizeInput();
     updateCharCount();
-    renderWelcomeMessage();
+    showWelcome();
     chatInput.focus();
   }
 
@@ -307,6 +343,5 @@
     }
   });
 
-  renderWelcomeMessage();
   updateCharCount();
 })();
