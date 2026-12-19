@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import gzip
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from chatbot import (
@@ -17,6 +18,17 @@ from chatbot import (
 
 MAX_MESSAGE_LENGTH = 1000
 MAX_REQUEST_BYTES = 16 * 1024  # 16 KB limit for chat payloads
+STATIC_CACHE_MAX_AGE = 60 * 60 * 24 * 7  # 7 days for versioned static assets
+
+
+def _compute_asset_version(static_dir: Path) -> str:
+    """Compute a lightweight version stamp from static CSS/JS mtimes for cache busting."""
+    mtimes = []
+    for rel_path in ("css/style.css", "js/script.js"):
+        asset = static_dir / rel_path
+        if asset.is_file():
+            mtimes.append(int(asset.stat().st_mtime))
+    return str(max(mtimes)) if mtimes else "1"
 
 
 def create_app(
@@ -26,6 +38,7 @@ def create_app(
     """Create and configure the Flask application."""
     flask_app = Flask(__name__)
     flask_app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
+    flask_app.config["SEND_FILE_MAX_AGE_DEFAULT"] = STATIC_CACHE_MAX_AGE
 
     # Initialize the FAQ matching engine once at startup.
     threshold_env = os.environ.get("SIMILARITY_THRESHOLD")
@@ -33,17 +46,46 @@ def create_app(
     chatbot = FAQChatbot(dataset_path=dataset_path, threshold=effective_threshold)
     flask_app.extensions["chatbot"] = chatbot
 
+    asset_version = _compute_asset_version(Path(flask_app.static_folder or "static"))
+    index_cache: Dict[str, Optional[bytes]] = {"raw": None, "gzip": None}
+
     @flask_app.get("/")
     def index():
-        bot: Optional[FAQChatbot] = flask_app.extensions.get("chatbot")
-        suggested = bot.get_suggested_questions(limit=6) if bot else []
-        categories = bot.get_categories() if bot else []
-        return render_template(
-            "index.html",
-            suggested_questions=suggested,
-            categories=categories,
-            faq_count=len(bot.faqs) if bot else 0,
-        )
+        if index_cache["raw"] is None:
+            bot: Optional[FAQChatbot] = flask_app.extensions.get("chatbot")
+            suggested = bot.get_suggested_questions(limit=6) if bot else []
+            categories = bot.get_categories() if bot else []
+            rendered = render_template(
+                "index.html",
+                suggested_questions=suggested,
+                categories=categories,
+                faq_count=len(bot.faqs) if bot else 0,
+                asset_version=asset_version,
+            )
+            raw_bytes = rendered.encode("utf-8")
+            index_cache["raw"] = raw_bytes
+            index_cache["gzip"] = gzip.compress(raw_bytes, compresslevel=6)
+
+        accept_encoding = request.headers.get("Accept-Encoding", "").lower()
+        if "gzip" in accept_encoding and index_cache["gzip"] is not None:
+            resp = Response(
+                index_cache["gzip"],
+                status=200,
+                mimetype="text/html",
+            )
+            resp.headers["Content-Encoding"] = "gzip"
+            resp.headers["Content-Length"] = str(len(index_cache["gzip"]))
+        else:
+            resp = Response(
+                index_cache["raw"] or b"",
+                status=200,
+                mimetype="text/html",
+            )
+            resp.headers["Content-Length"] = str(len(index_cache["raw"] or b""))
+
+        resp.headers["Vary"] = "Accept-Encoding"
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
 
     @flask_app.get("/health")
     def health():

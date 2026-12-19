@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
-import numpy as np
-import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -150,33 +149,41 @@ class FAQChatbot:
             self.indexed_questions
         )
 
+        # Precompute sidebar categories once instead of grouping on every GET /.
+        self._categories: List[Dict[str, object]] = self._build_categories()
+        self._suggested_cache: Dict[int, List[Dict[str, str]]] = {}
+
     def _load_and_validate_dataset(self) -> None:
         if not self.dataset_path.is_file():
             raise FileNotFoundError(f"FAQ dataset not found: {self.dataset_path}")
 
         try:
-            df = pd.read_csv(self.dataset_path, dtype=str, keep_default_na=False)
+            with self.dataset_path.open("r", encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                fieldnames = reader.fieldnames or []
+                missing_cols = [col for col in REQUIRED_COLUMNS if col not in fieldnames]
+                if missing_cols:
+                    raise DatasetValidationError(
+                        f"FAQ dataset missing required columns: {', '.join(missing_cols)}"
+                    )
+                rows = list(reader)
+        except DatasetValidationError:
+            raise
         except Exception as exc:
             raise DatasetValidationError(
                 f"Failed to read FAQ dataset '{self.dataset_path}': {exc}"
             ) from exc
 
-        missing_cols = [col for col in REQUIRED_COLUMNS if col not in df.columns]
-        if missing_cols:
-            raise DatasetValidationError(
-                f"FAQ dataset missing required columns: {', '.join(missing_cols)}"
-            )
-
-        if df.empty:
+        if not rows:
             raise DatasetValidationError("FAQ dataset is empty.")
 
         seen_ids: set[str] = set()
-        for row_idx, row in df.iterrows():
-            faq_id = row["faq_id"].strip()
-            category = row["category"].strip()
-            question = row["question"].strip()
-            answer = row["answer"].strip()
-            raw_alternatives = row["alternatives"].strip()
+        for row_idx, row in enumerate(rows):
+            faq_id = (row.get("faq_id") or "").strip()
+            category = (row.get("category") or "").strip()
+            question = (row.get("question") or "").strip()
+            answer = (row.get("answer") or "").strip()
+            raw_alternatives = (row.get("alternatives") or "").strip()
 
             if not faq_id or not category or not question or not answer:
                 raise DatasetValidationError(
@@ -411,8 +418,8 @@ class FAQChatbot:
             "similarity": round(float(similarity), 4),
         }
 
-    def get_categories(self) -> List[Dict[str, object]]:
-        """Return ordered FAQ categories with their canonical questions."""
+    def _build_categories(self) -> List[Dict[str, object]]:
+        """Group canonical FAQ questions by category in dataset order."""
         grouped: Dict[str, List[Dict[str, str]]] = {}
         for faq in self.faqs:
             grouped.setdefault(faq.category, []).append(
@@ -423,8 +430,16 @@ class FAQChatbot:
             for category, questions in grouped.items()
         ]
 
+    def get_categories(self) -> List[Dict[str, object]]:
+        """Return ordered FAQ categories with their canonical questions."""
+        return self._categories
+
     def get_suggested_questions(self, limit: int = 6) -> List[Dict[str, str]]:
         """Return a diverse set of canonical suggested questions from the dataset."""
+        cached = self._suggested_cache.get(limit)
+        if cached is not None:
+            return cached
+
         suggestions: List[Dict[str, str]] = []
         seen_categories: set[str] = set()
         for faq in self.faqs:
@@ -439,4 +454,5 @@ class FAQChatbot:
                 )
                 if len(suggestions) >= limit:
                     break
+        self._suggested_cache[limit] = suggestions
         return suggestions

@@ -6,8 +6,9 @@ import difflib
 import os
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, List, Optional, Set
+from typing import List, Optional, Set, Tuple
 
 import nltk
 from nltk.corpus import stopwords
@@ -443,14 +444,19 @@ def _expand_token_contextually(
     return [token]
 
 
-def preprocess_tokens(text: object) -> List[str]:
-    """Normalize, spell-correct, expand abbreviations, tokenize, filter, and lemmatize."""
-    if not isinstance(text, str):
-        return []
+@lru_cache(maxsize=4096)
+def _lemmatize_word(token: str) -> str:
+    """Cache WordNet noun/verb lemmatization across corpus indexing and queries."""
+    lemma = _LEMMATIZER.lemmatize(token, pos="n")
+    return _LEMMATIZER.lemmatize(lemma, pos="v")
 
+
+@lru_cache(maxsize=2048)
+def _preprocess_tokens_cached(text: str) -> Tuple[str, ...]:
+    """Cached internal preprocessing returning an immutable tuple of tokens."""
     normalized = unicodedata.normalize("NFKC", text).lower().strip()
     if not normalized:
-        return []
+        return ()
 
     normalized = _expand_contractions(normalized)
     normalized = _normalize_phrases(normalized)
@@ -458,7 +464,7 @@ def preprocess_tokens(text: object) -> List[str]:
     cleaned = _NON_ALNUM_PATTERN.sub(" ", normalized)
     cleaned = _WHITESPACE_PATTERN.sub(" ", cleaned).strip()
     if not cleaned:
-        return []
+        return ()
 
     raw_tokens = word_tokenize(cleaned)
     raw_token_set = set(raw_tokens)
@@ -475,21 +481,29 @@ def preprocess_tokens(text: object) -> List[str]:
             _expand_token_contextually(tok, prev_tok, next_tok, corrected_set)
         )
 
-    # Second pass: stop-word filtering and lemmatization.
+    # Second pass: stop-word filtering and cached lemmatization.
     processed: List[str] = []
     for token in expanded_tokens:
         if not token or token in _STOP_WORDS:
             continue
         if not any(ch.isalnum() for ch in token):
             continue
-        lemma = _LEMMATIZER.lemmatize(token, pos="n")
-        lemma = _LEMMATIZER.lemmatize(lemma, pos="v")
+        lemma = _lemmatize_word(token)
         if lemma and lemma not in _STOP_WORDS:
             processed.append(lemma)
 
-    return processed
+    return tuple(processed)
+
+
+def preprocess_tokens(text: object) -> List[str]:
+    """Normalize, spell-correct, expand abbreviations, tokenize, filter, and lemmatize."""
+    if not isinstance(text, str):
+        return []
+    return list(_preprocess_tokens_cached(text))
 
 
 def preprocess_text(text: object) -> str:
     """Preprocess input text and return a space-joined normalized string."""
-    return " ".join(preprocess_tokens(text))
+    if not isinstance(text, str):
+        return ""
+    return " ".join(_preprocess_tokens_cached(text))
