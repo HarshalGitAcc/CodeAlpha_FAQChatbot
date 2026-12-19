@@ -161,6 +161,7 @@ body {
 
 .secondary-btn:focus-visible,
 .icon-btn:focus-visible,
+.mic-btn:focus-visible,
 .send-btn:focus-visible,
 .suggested-btn:focus-visible,
 .topic-question-btn:focus-visible,
@@ -699,6 +700,55 @@ body {
 
 .chat-input::placeholder {
   color: var(--text-secondary);
+}
+
+.mic-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mic-btn:hover:not(:disabled) {
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+}
+
+.mic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mic-btn.listening {
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border-color: #FECACA;
+  animation: micPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(220, 38, 38, 0);
+  }
+}
+
+.voice-status {
+  color: #DC2626;
+  font-weight: 500;
+  margin-right: 8px;
 }
 
 .send-btn {
