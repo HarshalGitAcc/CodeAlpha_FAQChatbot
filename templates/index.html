@@ -141,15 +141,6 @@
       <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
       <main id="chat-panel" class="chat-panel" data-logo-url="{{ url_for('static', filename='images/querybridge-logo.svg', v=asset_version) }}">
-        <div class="demo-banner" role="note">
-          <div class="demo-banner-inner">
-            <span class="demo-tag">Demo Dataset</span>
-            <span class="demo-text">
-              Responses are retrieved from {{ faq_count }} demonstration college FAQs and do not represent verified policies of a specific institution.
-            </span>
-          </div>
-        </div>
-
         <section id="welcome-screen" class="welcome-screen" aria-label="Welcome to QueryBridge">
           <div class="welcome-inner">
             <img
@@ -176,6 +167,7 @@
               </button>
               {% endfor %}
             </div>
+            <p class="welcome-note">Based on {{ faq_count }} demonstration FAQs — not verified policies of a specific institution.</p>
           </div>
         </section>
 
