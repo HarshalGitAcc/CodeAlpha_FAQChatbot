@@ -22,9 +22,9 @@ STATIC_CACHE_MAX_AGE = 60 * 60 * 24 * 7  # 7 days for versioned static assets
 
 
 def _compute_asset_version(static_dir: Path) -> str:
-    """Compute a lightweight version stamp from static CSS/JS mtimes for cache busting."""
+    """Compute a lightweight version stamp from static assets for cache busting."""
     mtimes = []
-    for rel_path in ("css/style.css", "js/script.js"):
+    for rel_path in ("css/style.css", "js/script.js", "images/querybridge-logo.svg"):
         asset = static_dir / rel_path
         if asset.is_file():
             mtimes.append(int(asset.stat().st_mtime))
